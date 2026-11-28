@@ -14,27 +14,32 @@ OpenContext is a plugin-based framework. Each deployment runs **one** server wit
 
 ## Components
 
+Two parts are installed packages, pinned to a tag in `requirements.txt`
+and `pyproject.toml`, and are not directories in this repo:
+
 ```
-core/
-├── interfaces.py       # MCPPlugin, DataPlugin, ToolDefinition
-├── plugin_manager.py   # Discovery, loading, routing
-├── mcp_server.py       # MCP JSON-RPC handler
-├── validators.py       # Config validation
-└── logging_utils.py   # Structured logging
+opencontext-core            (package: github.com/codeforanchorage/opencontext-core)
+├── core/
+│   ├── interfaces.py       # MCPPlugin, DataPlugin, ToolDefinition
+│   ├── plugin_manager.py   # Discovery, loading, routing
+│   ├── mcp_server.py       # MCP JSON-RPC handler
+│   └── validators.py       # Config validation
+└── server/
+    ├── adapters/aws_lambda.py   # Lambda handler entry point
+    └── http_handler.py          # HTTP request handling
 
-server/
-├── adapters/
-│   └── aws_lambda.py   # Lambda handler entry point
-└── http_handler.py     # HTTP request handling
+opencontext-arcgis-hub      (package: github.com/codeforanchorage/opencontext-arcgis-hub)
+└── arcgis_hub/             # ArcGISHubPlugin: the 14 tools, tenant allowlist,
+                            #   WHERE validator, polygon analytics
+```
 
+In this repo:
+
+```
 plugins/
-├── alaska_geoportal/   # THE plugin this fork deploys (14 tools)
-│   ├── plugin.py
-│   └── config_schema.py
-├── arcgis/             # generic ArcGIS Hub plugin (disabled) + the shared
-│   └── where_validator.py   #   WHERE/out_fields/order_by validators
-├── ckan/               # generic CKAN plugin (disabled)
-└── socrata/            # generic Socrata plugin (disabled)
+└── alaska_geoportal/   # THE plugin this fork deploys: a small subclass
+    ├── plugin.py       #   of ArcGISHubPlugin with the Alaska specifics
+    └── config_schema.py
 
 custom_plugins/         # User plugins (auto-discovered)
 ├── template/
@@ -50,8 +55,8 @@ tests/                  # Unit tests
 ### Request Flow
 
 ```
-Claude Desktop / App
-    → stdio bridge (npx) or Go client
+Claude (claude.ai connector over HTTP, or Desktop / Code over stdio)
+    → HTTP POST /mcp directly, or via stdio_bridge.py / the Go client
 Lambda / Local Server
     → server.adapters.aws_lambda or scripts/local_server.py
     → MCP Server (core/mcp_server.py)
@@ -80,37 +85,9 @@ allowlisted on-prem host (`*.alaska.gov`). See `CLAUDE.md` for the
 statewide specifics (two spatial references, antimeridian-aware coverage,
 grouped catalog search) and [SECURITY.md](SECURITY.md) for the model.
 
-The framework plugins below remain in the tree for reference and are
-disabled in `config.yaml`.
-
-### Framework reference: CKAN
-
-For CKAN-based open data portals (e.g., data.boston.gov, data.gov, data.gov.uk).
-
-**Configuration:**
-
-```yaml
-plugins:
-  ckan:
-    enabled: true
-    base_url: "https://data.yourcity.gov"
-    portal_url: "https://data.yourcity.gov"
-    city_name: "Your City"
-    timeout: 120
-    api_key: "${CKAN_API_KEY}"  # Optional
-```
-
-**Tools:**
-
-| Tool | Description |
-|------|-------------|
-| `ckan__search_datasets(query, limit)` | Search for datasets |
-| `ckan__get_dataset(dataset_id)` | Get dataset metadata |
-| `ckan__query_data(resource_id, filters, limit)` | Query data from a resource |
-| `ckan__get_schema(resource_id)` | Get schema for a resource |
-| `ckan__execute_sql(sql)` | Execute PostgreSQL SELECT queries (advanced) |
-
-**SQL execution:** The `execute_sql` tool allows complex PostgreSQL queries (CTEs, window functions, joins). Only SELECT is allowed. INSERT, UPDATE, DELETE, DROP, and other destructive operations are blocked. Resource IDs must be valid UUIDs in double quotes: `FROM "uuid-here"`. See [CKAN API docs](https://docs.ckan.org/en/latest/api/) for details.
+The generic `ckan`, `arcgis` and `socrata` plugins of upstream OpenContext
+are not in this repo; they remain in
+[CityOfBoston/OpenContext](https://github.com/CityOfBoston/OpenContext).
 
 ### Custom Plugins
 
@@ -123,7 +100,7 @@ mkdir -p custom_plugins/my_plugin
 cp custom_plugins/template/plugin_template.py custom_plugins/my_plugin/plugin.py
 ```
 
-Edit the plugin, add config to `config.yaml` (create from `config-example.yaml` if needed), then `./scripts/deploy.sh`.
+Edit the plugin, add its config to `config.yaml` (and disable `alaska_geoportal`: one plugin per deployment), then `./scripts/deploy.sh -e prod`.
 
 **Structure:**
 - Inherit from `MCPPlugin` (or `DataPlugin` for data sources)
@@ -149,7 +126,7 @@ async def health_check() -> bool
 **Reference:**
 - [Plugin template](../custom_plugins/template/plugin_template.py)
 - [Alaska Geoportal plugin](../plugins/alaska_geoportal/) – the deployed implementation
-- [CKAN plugin](https://github.com/CityOfBoston/OpenContext/tree/main/plugins/ckan/) – a smaller reference implementation
+- [CKAN plugin](https://github.com/CityOfBoston/OpenContext/tree/main/plugins/ckan/) – a self-contained reference implementation in upstream OpenContext
 
 ## Plugin Interface
 

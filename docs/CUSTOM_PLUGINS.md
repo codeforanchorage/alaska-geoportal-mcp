@@ -318,9 +318,9 @@ def __init__(self, config: Dict[str, Any]) -> None:
 ## Reference
 
 - [Plugin Template](../custom_plugins/template/plugin_template.py)
-- [Alaska Geoportal Plugin](../plugins/alaska_geoportal/plugin.py) - The deployed implementation (large; see its `get_tools` and `execute_tool`)
-- [CKAN Plugin](https://github.com/CityOfBoston/OpenContext/tree/main/plugins/ckan/plugin.py) - A smaller example implementation
-- [Core Interfaces](../core/interfaces.py) - API reference
+- [Alaska Geoportal Plugin](../plugins/alaska_geoportal/plugin.py) - The deployed implementation: a small subclass of `ArcGISHubPlugin` from [opencontext-arcgis-hub](https://github.com/codeforanchorage/opencontext-arcgis-hub), where the tools themselves live
+- [CKAN Plugin](https://github.com/CityOfBoston/OpenContext/tree/main/plugins/ckan/plugin.py) - A self-contained example in upstream OpenContext
+- [Core Interfaces](https://github.com/codeforanchorage/opencontext-core/blob/main/core/interfaces.py) - API reference (the `core` package is a dependency, not a directory here)
 
 ## Getting Help
 

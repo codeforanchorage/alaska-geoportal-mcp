@@ -22,7 +22,7 @@ This is a standalone fork of
 pointed at the state org instead of the Municipality of Anchorage, with the
 two MOA-only parcel tools removed and the Anchorage-specific geometry
 (coverage bbox, area correction) generalized to the whole state. Both are
-built on [OpenContext](https://github.com/srihari-raman/opencontext).
+built on [OpenContext](https://github.com/CityOfBoston/OpenContext).
 
 ---
 
