@@ -9,6 +9,14 @@ server_version: "0.1.0"
 # -- see allow_large_body in mcp-stats/terraform/aws/variables.tf. Do not
 # remove it while that exemption is on.
 server_max_body_bytes: 1048576
+
+# Request paths served as the MCP route. "/mcp/" is listed because API
+# Gateway already routes a trailing slash to the Lambda, and a URL pasted
+# by hand with one got a 404 from the handler (5 requests in two weeks,
+# 2026-11).
+server_mcp_paths:
+  - "/mcp"
+  - "/mcp/"
 description: "State of Alaska Geoportal MCP server - Safe, conversational access to statewide GIS maps, apps, and spatial data"
 organization: "State of Alaska, Alaska Geospatial Office (via Code for Anchorage)"
 

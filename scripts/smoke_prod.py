@@ -292,8 +292,11 @@ try:
         "aggregation_item_id": BOROUGHS,
         "group_by_field": "NAME",
         "sum_fields": ["SegmentLengthMiles"],
+        # One forestry area, not the whole layer: the full read stops at
+        # the 5,000-feature cap and once timed out upstream (2026-11-28).
+        "source_where": "forestry_roads_area='MatSu'",
     })
-    sc = r.get("result", {}).get("structuredContent") or {}
+    sc =r.get("result", {}).get("structuredContent") or {}
     summ = sc.get("summary", {})
     ok = (
         not r.get("result", {}).get("isError")
