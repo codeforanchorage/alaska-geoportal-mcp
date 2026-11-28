@@ -2891,6 +2891,32 @@ class TestAlaskaCoveragePct:
         assert f(170, 51, 190, 55) == [
             (-180.0, 51, -170.0, 55), (170, 51, 180.0, 55)
         ]
+        # wholly past the dateline: shifted into range, not cut
+        assert f(-188, 51, -183, 53) == [(172.0, 51, 177.0, 53)]
+        assert f(183, 51, 188, 53) == [(-177.0, 51, -172.0, 53)]
+
+    def test_aleutians_only_albers_extent_is_not_overstated(self):
+        # Attu to Kiska in EPSG:3338 inverts to about -187.5..-182.2:
+        # wholly west of the dateline. Coverage is that box's share of
+        # the state, not a strip stretched to 180.
+        extent = {
+            "xmin": -2250000, "ymin": 700000,
+            "xmax": -1900000, "ymax": 760000,
+            "spatialReference": {"wkid": 3338},
+        }
+        pct = AlaskaGeoportalPlugin._alaska_coverage_pct(extent)
+        assert pct is not None and 0 < pct < 0.012
+
+    def test_non_finite_or_boolean_extent_returns_none(self):
+        base = {
+            "xmin": -150.0, "ymin": 60.0, "xmax": -149.0, "ymax": 61.0,
+            "spatialReference": {"wkid": 4326},
+        }
+        for bad in (float("nan"), float("inf"), True):
+            extent = {**base, "xmin": bad}
+            assert (
+                AlaskaGeoportalPlugin._alaska_coverage_pct(extent) is None
+            )
 
     def test_unhandled_sr_returns_none(self):
         # UTM zone 6N -- not converted; bail out rather than guess.
@@ -2976,6 +3002,32 @@ class TestErrorRewriter:
         )
         assert "type mismatch" in out
         assert "one at a time" in out
+
+    def test_unable_to_complete_ignores_text_inside_quotes(self):
+        # `depth > 5` is inside a string literal and `t.Year` is a
+        # qualified name: neither names a field to cast.
+        for where in (
+            "NAME = 'depth > 5 ft'",
+            "NOTE = 'it''s x = 3' AND t.Year > 2000",
+        ):
+            out = AlaskaGeoportalPlugin._rewrite_arcgis_error(
+                "Unable to complete operation.",
+                [],
+                resource_id="a" * 32,
+                has_where=True,
+                where_clause=where,
+            )
+            assert "stored as TEXT" not in out
+            assert "type mismatch" in out
+        # A real comparison next to a quoted one is still named.
+        out = AlaskaGeoportalPlugin._rewrite_arcgis_error(
+            "Unable to complete operation.",
+            [],
+            resource_id="a" * 32,
+            has_where=True,
+            where_clause="NAME = 'depth > 5 ft' AND WellDepth > 0",
+        )
+        assert "`WellDepth`" in out and "`depth`" not in out
 
     def test_unable_to_complete_without_where_passes_through(self):
         out = AlaskaGeoportalPlugin._rewrite_arcgis_error(

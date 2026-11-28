@@ -208,10 +208,14 @@ class AlaskaGeoportalPlugin(ArcGISHubPlugin):
         # nothing, so name the comparisons ourselves.
         if "Unable to complete operation" not in full or not where_clause:
             return None
+        # Blank out quoted literals first, so `NAME = 'depth > 5 ft'`
+        # does not name a field called `depth`; a qualified `t.f > 3`
+        # is left to the generic message below.
+        unquoted = re.sub(r"'(?:[^']|'')*'", "''", where_clause)
         numeric_cmps = re.findall(
-            r"\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:>=|<=|<>|!=|>|<|=)"
+            r"(?<![\w.])([A-Za-z_][A-Za-z0-9_]*)\s*(?:>=|<=|<>|!=|>|<|=)"
             r"\s*-?\d+(?:\.\d+)?(?![\w'])",
-            where_clause,
+            unquoted,
         )
         fields = sorted(set(numeric_cmps))
         if fields:
@@ -339,6 +343,12 @@ class AlaskaGeoportalPlugin(ArcGISHubPlugin):
         if xmin > xmax:
             # ArcGIS dateline-crossing WGS84 extent.
             return [(xmin, ymin, 180.0, ymax), (-180.0, ymin, xmax, ymax)]
+        # A box wholly past the dateline (an Aleutians-only Albers
+        # extent inverts to e.g. -188..-183) is shifted, not cut.
+        if xmax <= -180.0:
+            return [(xmin + 360.0, ymin, xmax + 360.0, ymax)]
+        if xmin >= 180.0:
+            return [(xmin - 360.0, ymin, xmax - 360.0, ymax)]
         out: List[Tuple[float, float, float, float]] = []
         if xmin < -180.0:
             out.append((xmin + 360.0, ymin, 180.0, ymax))
@@ -361,7 +371,14 @@ class AlaskaGeoportalPlugin(ArcGISHubPlugin):
         if not isinstance(extent, dict):
             return None
         coords = [extent.get(k) for k in ("xmin", "ymin", "xmax", "ymax")]
-        if any(not isinstance(v, (int, float)) for v in coords):
+        # NaN / infinity (an empty layer's extent) and booleans are not
+        # coordinates: no answer, not "0% of Alaska".
+        if any(
+            isinstance(v, bool)
+            or not isinstance(v, (int, float))
+            or not math.isfinite(v)
+            for v in coords
+        ):
             return None
         xmin, ymin, xmax, ymax = coords
         # Degenerate bbox (single point or zero-width/height) carries no
