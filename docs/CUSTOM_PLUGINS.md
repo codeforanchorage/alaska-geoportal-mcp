@@ -24,10 +24,12 @@ Custom plugins allow you to integrate OpenContext with your own APIs, databases,
      my_plugin:
        enabled: true
        api_url: "https://api.example.com"
-       api_key: "${MY_API_KEY}"
    ```
+   `config.yaml` does not expand `${ENV_VAR}` and is deployed with the
+   Lambda, so never put a secret in it: read one from `os.environ` in
+   the plugin's `initialize()`.
 
-4. Deploy: `./scripts/deploy.sh`
+4. Deploy: `./scripts/deploy.sh -e prod`
 
 ## Plugin Structure
 

@@ -89,7 +89,7 @@ Test script for Streamable HTTP transport. Tests the full MCP lifecycle.
 **What it tests:**
 1. Initialize connection and extract session ID
 2. List available tools
-3. Call a tool (`ckan__search_datasets`)
+3. Call a tool (`alaska_geoportal__find_gis_content`)
 
 **Requirements:**
 - `jq` installed (`brew install jq` on macOS)

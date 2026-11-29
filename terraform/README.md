@@ -39,5 +39,5 @@ Use [scripts/setup-backend.sh](../scripts/setup-backend.sh) to create a per-acco
 
 ## Other Clouds
 
-- **GCP:** [gcp/](gcp/) – Coming soon
-- **Azure:** [azure/](azure/) – Coming soon
+Only AWS is configured. The empty `gcp/` and `azure/` placeholders from
+the upstream template were removed.

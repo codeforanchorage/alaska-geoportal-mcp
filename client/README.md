@@ -4,21 +4,9 @@ Stdio client for connecting Claude Desktop to OpenContext MCP servers.
 
 ## Installation
 
-### Download Binary
-
-Download the latest binary for your platform from the [Releases](https://github.com/thealphacubicle/OpenContext/releases) page.
-
-- macOS (Intel): `opencontext-client-darwin-amd64`
-- macOS (Apple Silicon): `opencontext-client-darwin-arm64`
-- Linux (Intel): `opencontext-client-linux-amd64`
-- Windows: `opencontext-client-windows-amd64.exe`
-
-Make the binary executable:
-
-```bash
-chmod +x opencontext-client-darwin-arm64
-mv opencontext-client-darwin-arm64 opencontext-client
-```
+No prebuilt binaries are published; build from source. Most users do not
+need this client at all: Claude connects to the server directly as a
+custom connector (see the top-level README).
 
 ### Build from Source
 
