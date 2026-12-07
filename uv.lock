@@ -843,7 +843,7 @@ requires-dist = [
     { name = "aiohttp", marker = "extra == 'dev'", specifier = ">=3.8.0" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "jsonschema", marker = "extra == 'dev'", specifier = ">=4.0.0" },
-    { name = "opencontext-arcgis-hub", git = "https://github.com/codeforanchorage/opencontext-arcgis-hub?rev=v1.4.1" },
+    { name = "opencontext-arcgis-hub", git = "https://github.com/codeforanchorage/opencontext-arcgis-hub?rev=v1.5.1" },
     { name = "opencontext-core", git = "https://github.com/codeforanchorage/opencontext-core?rev=v1.5.0" },
     { name = "pip-audit", marker = "extra == 'dev'", specifier = ">=2.0.0" },
     { name = "pyclipper", specifier = ">=1.4.0" },
@@ -860,8 +860,8 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "opencontext-arcgis-hub"
-version = "1.4.1"
-source = { git = "https://github.com/codeforanchorage/opencontext-arcgis-hub?rev=v1.4.1#787a11f3de70ee3625401987d80d98b66f80a9ac" }
+version = "1.5.1"
+source = { git = "https://github.com/codeforanchorage/opencontext-arcgis-hub?rev=v1.5.1#6633f1cd550433882c2bce5d601aa8b28d0072c6" }
 dependencies = [
     { name = "httpx" },
     { name = "pyclipper" },
