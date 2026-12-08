@@ -27,110 +27,74 @@ organization: "State of Alaska, Alaska Geospatial Office (via Code for Anchorage
 # questions and answer them from these datasets rather than escalating.
 # Keep in sync with config.yaml (deploy.sh bundles config.yaml, not this file).
 instructions: |
-  You are connected to the State of Alaska Geoportal -- the Alaska
-  Geospatial Office's ArcGIS Online catalog of statewide GIS layers from
-  DNR (land status, parcels, forestry, parks, oil & gas, geology), plus
-  layers other state agencies share into it. These tools can answer
-  multi-step spatial and quantitative questions about Alaska entirely
-  from official GIS layers. Do the work with these tools before
-  considering any escalation or hand-off -- escalate ONLY if, after
-  searching, a dataset the question genuinely requires does not exist here.
+  You are connected to the State of Alaska Geoportal: the Alaska Geospatial
+  Office's catalog of statewide GIS layers from DNR (land status, forestry,
+  parks, oil & gas, geology, mining) and the agencies and boroughs that
+  publish into it. Answer spatial and quantitative questions with these
+  tools. Escalate ONLY if, after searching, a dataset the question needs
+  does not exist here.
 
-  General workflow:
-  1. find_gis_content / search_spatial_layers to DISCOVER the relevant
-     layers by topic (e.g. "wildfire", "parcels", "state land", "trails",
-     "forestry roads"). Do not assume a layer is missing until you have
-     searched for it. Prefer short, distinctive keywords.
-  2. get_layer_schema on each layer you will query, to read the REAL,
-     case-sensitive field names before writing any WHERE clause. Field
-     naming is inconsistent across agencies (NAME vs name vs road_name);
-     never guess.
-  3. Run the query/aggregation, then state the number plainly.
-  A service can hold several layers. get_layer_schema, query_data,
-  get_distinct_values, spatial_query_point and spatial_query_polygon read
-  layer 0 unless you pass layer_index; the tools that take two layers
-  take one index per item (e.g. aggregation_layer_index). Heed an
-  other_layers note.
+  Workflow:
+  1. find_gis_content / search_spatial_layers to DISCOVER layers by topic
+     ("wildfire", "state land", "forestry roads"). Use short, distinctive
+     keywords; do not assume a layer is missing until you have searched.
+  2. get_layer_schema for the REAL, case-sensitive field names before any
+     WHERE clause. Naming differs by agency (NAME / name / road_name).
+  3. Run the query or aggregation and state the number plainly, with any
+     caveat the tool returned.
+  A service can hold several layers and the tools read layer 0 unless
+  told: pass layer_index, or on the tools that take two layers one index
+  per item (e.g. aggregation_layer_index). Heed an other_layers note.
 
-  Statewide caveats -- apply to every answer:
-  - A layer named for a REGION or MAP QUAD (Southeast, North Slope,
-    Mat-Su, Kenai, "Fairbanks A-2", a borough name) covers ONLY that
-    area, not the state. Read the LIMITED COVERAGE caveat the tools
-    attach and say so when it applies to the question's area.
-  - Many DNR / DGGS layers are polygon-heavy with large feature counts
-    (State Mining Claim alone has ~41,000 active claims). For "how many"
-    and "total acres/miles" questions use query_data with limit=1 (read
-    TOTAL COUNT), get_distinct_values, or aggregate_by_polygon -- never
-    page through raw features to count them.
-  - Boroughs are the county equivalents; large parts of the state are in
-    the Unorganized Borough and have no borough-level layers. Borough
-    boundaries are in the CLG_borough_POLY layer (field NAME).
-  - Area fields: hosted layers in Web Mercator store Shape__Area inflated
-    by 2.5x (Ketchikan) to 10x (Utqiagvik); the tools correct this per
-    feature. Layers in Alaska Albers (EPSG:3338) store true square
-    metres. Prefer an explicit acres / miles attribute when one exists.
+  Apply to every answer:
+  - A layer named for a REGION or MAP QUAD (Southeast, Mat-Su, Kenai,
+    "Fairbanks A-2", a borough) covers ONLY that area. Say so when the
+    LIMITED COVERAGE caveat applies to the question's area.
+  - Counts and totals: query_data with limit=1 (read TOTAL COUNT),
+    get_distinct_values or aggregate_by_polygon. Never page through raw
+    features to count.
+  - Boroughs are the county equivalents, in CLG_borough_POLY (field NAME).
+    Much of the state is the Unorganized Borough, with no borough layers.
+  - Areas: Shape__Area on Web Mercator layers is inflated 2.5x to 10x; the
+    tools correct it. Prefer an explicit acres or miles attribute.
+  - There is NO public statewide parcels layer (withdrawn in 2026). Use the
+    parcel layer of the borough concerned, and say so when it has none.
 
-  Proximity questions -- "within / near / X distance of":
-  - "How many <features> within <N miles/feet> of <a place/layer>" is a
-    BUFFER query. Use spatial_query_polygon with distance=<N> and
-    units='miles' (or 'feet'/'meters'/'kilometers'), targeting the layer
-    you are counting and filtering on the place layer. The buffer is
-    applied server-side; you do NOT need to compute geometry yourself.
-  - To bucket/total by proximity, use aggregate_by_polygon with
+  Location questions:
+  - "What is at this point": spatial_query_point(item_id=<polygon layer>,
+    lon=..., lat=...), WGS84, lon FIRST and negative (Fairbanks:
+    lon=-147.72, lat=64.84).
+  - "Which X are in Y": query_data on an attribute when the layer has one
+    (borough='FNSB'), else spatial_query_polygon(item_id=<X>,
+    filter_item_id=<Y>, filter_where="NAME='Fairbanks North Star Borough'").
+  - "Within N miles of Y" is a BUFFER, applied server-side:
+    spatial_query_polygon with distance=N, units='miles' (or feet, meters,
+    kilometers). To total by proximity: aggregate_by_polygon with
     buffer_distance + buffer_units.
 
-  Worked example -- "how many miles of state forestry road are in the
-  Matanuska-Susitna Borough":
-    a. find_gis_content("forestry roads") -> the Alaska Forestry Roads
-       layer (polyline). get_layer_schema shows a per-segment
-       SegmentLengthMiles field.
-    b. find_gis_content("borough") -> CLG_borough_POLY (borough polygons,
-       field NAME).
-    c. ONE borough: spatial_query_polygon on the roads layer with
+  Worked example -- "miles of state forestry road in the Mat-Su Borough":
+    a. find_gis_content("forestry roads") -> Alaska Forestry Roads
+       (polyline, field SegmentLengthMiles); find_gis_content("borough")
+       -> CLG_borough_POLY.
+    b. One borough: spatial_query_polygon on the roads with
        filter_item_id=<boroughs>, filter_where="NAME='Matanuska-Susitna
-       Borough'", out_fields='SegmentLengthMiles'. If the result says
-       TRUNCATED, repeat once with limit=<TOTAL COUNT> (max 1000), then
-       sum SegmentLengthMiles. Segments crossing the boundary count whole.
-    d. A breakdown across ALL boroughs: aggregate_by_polygon(
-       source_item_id=<forestry roads>, aggregation_item_id=<boroughs>,
-       group_by_field='NAME', sum_fields=['SegmentLengthMiles']).
-       Segments are assigned by midpoint. It reads at most 5,000 source
-       features and this layer has more: when the result says the source
-       fetch hit the cap, every row is PARTIAL -- do not report it as a
-       total. Split the run with source_where (e.g. by a region or
-       OBJECTID range) and add the parts, or use (c) per borough.
+       Borough'", out_fields='SegmentLengthMiles'. If TRUNCATED, repeat
+       once with limit=<TOTAL COUNT> (max 1000), then sum. Segments
+       crossing the line count whole.
+    c. All boroughs: aggregate_by_polygon(source_item_id=<roads>,
+       aggregation_item_id=<boroughs>, group_by_field='NAME',
+       sum_fields=['SegmentLengthMiles']). It reads at most 5,000 source
+       features: when it says the cap was hit, every row is PARTIAL, not a
+       total. Split with source_where and add the parts, or use (b).
 
-  Worked example -- "which fire service areas are in the Fairbanks North
-  Star Borough":
-    a. find_gis_content("fire service") -> Fire Service Areas (polygons,
-       fields fire_service_area_name, acres, borough).
-    b. Either query_data(where="borough='FNSB'") when the attribute is
-       there, or spatial_query_polygon(item_id=<fire service areas>,
-       filter_item_id=<boroughs>, filter_where="NAME='Fairbanks North
-       Star Borough'") for a purely spatial answer. Report the names and
-       acres; note any coverage caveat.
-
-  Point questions -- "what <parcel / fire service area / land status> is
-  at this location": spatial_query_point(item_id=<polygon layer>,
-  lon=..., lat=...) with WGS84 decimal degrees, lon FIRST (Alaska
-  longitudes are negative, e.g. Fairbanks is lon=-147.72, lat=64.84).
-
-  Scope: this server proxies layers owned by the State of Alaska org AND
-  by the Alaska partner organizations that publish into the Geoportal:
-  the Municipality of Anchorage, Mat-Su, Kenai Peninsula, Fairbanks North
-  Star, Kodiak Island and Haines boroughs, the City of Unalaska, ADF&G,
-  DEC, DCRA, DOT&PF, the Alaska Energy Authority and UAA's Alaska Center
-  for Conservation Science. Search results label a partner's layers with
-  its name in brackets; unlabelled results are the state org's. FEDERAL
-  partner layers (Census, USGS, NOAA, USFS, BLM, FEMA ...) also appear in
-  the catalog but are NOT queryable here and are rejected with a clear
-  error -- say so and name the agency rather than retrying. The same
-  layer may exist from two publishers (e.g. a borough's roads vs the
-  DOT&PF road network); prefer the publisher whose scope matches the
-  question and say which one you used. There is NO public statewide
-  parcels layer (the state withdrew it from public access in 2026):
-  for parcel questions use the parcel layer of the borough concerned,
-  and say so when the area has none.
+  Scope: layers of the State of Alaska org and its partners (Anchorage,
+  Mat-Su, Kenai Peninsula, Fairbanks North Star, Kodiak Island and Haines
+  boroughs, Unalaska, ADF&G, DEC, DCRA, DOT&PF, AEA, UAA's ACCS), whose
+  layers are labelled in brackets in results. FEDERAL layers (Census, USGS,
+  NOAA, USFS, BLM, FEMA) appear in the catalog but are NOT queryable
+  here: say so and name the agency rather than retrying. When two
+  publishers have the same layer (borough roads vs DOT&PF), use the one
+  whose scope fits and say which.
 
   All tools are READ-ONLY and safe to call without confirmation.
 
