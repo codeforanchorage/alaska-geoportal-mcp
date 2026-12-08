@@ -55,6 +55,7 @@ it was verified.
 | `get_item_details` | Full portal item description, URL, extent, tags |
 | `get_layer_schema` | Real, case-sensitive field names, types and coded-value domains |
 | `get_distinct_values` | Exact stored values of a field (for building WHERE clauses) |
+| `count_by_field` | Records per value of a field (or two, as a cross-tab), with the total |
 | `search_layers_by_field` | Find layers that carry a given field name |
 | `query_data` | Attribute query with WHERE / out_fields / order_by; leads with TOTAL COUNT |
 | `spatial_query_point` | "What is at lon/lat" against a polygon layer |
@@ -71,7 +72,7 @@ uv sync                                   # or: pip install -r requirements.txt
 cp config-alaska-geoportal.yaml config.yaml
 PYTHONIOENCODING=utf-8 python scripts/local_server.py   # http://localhost:8000/mcp
 
-# in another shell: 24 end-to-end checks against the live org
+# in another shell: 26 end-to-end checks against the live org
 SMOKE_URL=http://localhost:8000/mcp python scripts/smoke_prod.py
 ```
 

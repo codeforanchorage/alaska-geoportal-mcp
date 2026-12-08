@@ -105,13 +105,13 @@ try:
 except Exception as e:
     check("initialize", False, repr(e))
 
-# 3. tools/list -- 14 generic tools, no MOA parcel tools
+# 3. tools/list -- 15 generic tools, no MOA parcel tools
 try:
     r = rpc("tools/list")
     tools = [t["name"] for t in r["result"]["tools"]]
     check(
         "tools/list",
-        len(tools) == 14
+        len(tools) == 15
         and "alaska_geoportal__find_parcel" not in tools
         and "alaska_geoportal__footprint_for_parcel" not in tools,
         f"{len(tools)} tools",
@@ -342,6 +342,53 @@ try:
           ok, text_of(rb)[:80])
 except Exception as e:
     check("layer_index: accepted, missing layer refused, per-item names",
+          False, repr(e))
+
+# 18c. count_by_field: fire service areas per borough in one call, and
+# the total agrees with the layer's own count
+try:
+    r = call_tool("count_by_field", {
+        "item_id": FIRE_SERVICE_AREAS, "group_by": "borough",
+    })
+    sc = r.get("result", {}).get("structuredContent") or {}
+    summ = sc.get("summary", {})
+    r2 = call_tool("query_data", {"item_id": FIRE_SERVICE_AREAS, "limit": 1})
+    direct = (
+        (r2.get("result", {}).get("structuredContent") or {})
+        .get("summary", {}).get("total_count")
+    )
+    ok = (
+        not r.get("result", {}).get("isError")
+        and (summ.get("groups") or 0) >= 2
+        and summ.get("total_records") == direct
+    )
+    check("count_by_field: fire service areas per borough", ok,
+          f"groups={summ.get('groups')} total={summ.get('total_records')} "
+          f"direct={direct}" if ok else text_of(r)[:200])
+except Exception as e:
+    check("count_by_field: fire service areas per borough", False, repr(e))
+
+# 18d. spatial_query_point with a distance works on a POINT layer, and
+# without one says how to ask
+try:
+    near = call_tool("spatial_query_point", {
+        "item_id": FORESTRY_BRIDGES, "lon": -147.72, "lat": 64.84,
+        "distance": 100, "units": "miles", "limit": 5,
+    })
+    bare = call_tool("spatial_query_point", {
+        "item_id": FORESTRY_BRIDGES, "lon": -147.72, "lat": 64.84,
+    })
+    t = text_of(near)
+    ok = (
+        not near.get("result", {}).get("isError")
+        and "within 100 miles" in t
+        and bare.get("result", {}).get("isError")
+        and "distance" in text_of(bare)
+    )
+    check("spatial_query_point distance: bridges within 100 miles", ok,
+          t[:80])
+except Exception as e:
+    check("spatial_query_point distance: bridges within 100 miles",
           False, repr(e))
 
 # 19. state mining claims: count-only on a ~41k-row layer stays fast

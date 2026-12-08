@@ -46,7 +46,7 @@ class TestPluginAttributes:
         plugin = AlaskaGeoportalPlugin(geoportal_config)
         assert plugin.plugin_name == "alaska_geoportal"
         assert plugin.plugin_type == PluginType.OPEN_DATA
-        assert plugin.plugin_version == "1.1.0"
+        assert plugin.plugin_version == "1.2.0"
 
 
 # ── Initialization ─────────────────────────────────────────────────────
@@ -116,7 +116,7 @@ class TestGetTools:
         plugin.plugin_config = AlaskaGeoportalPluginConfig(**geoportal_config)
         tools = plugin.get_tools()
 
-        assert len(tools) == 14
+        assert len(tools) == 15
         tool_names = [t.name for t in tools]
         # The two MOA-only parcel tools were dropped in the statewide fork.
         assert "footprint_for_parcel" not in tool_names

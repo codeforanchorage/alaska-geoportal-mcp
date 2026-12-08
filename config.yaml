@@ -36,8 +36,8 @@ instructions: |
 
   Workflow:
   1. find_gis_content / search_spatial_layers to DISCOVER layers by topic
-     ("wildfire", "state land", "forestry roads"). Use short, distinctive
-     keywords; do not assume a layer is missing until you have searched.
+     ("wildfire", "state land"). Use short, distinctive keywords; do not
+     assume a layer is missing until you have searched.
   2. get_layer_schema for the REAL, case-sensitive field names before any
      WHERE clause. Naming differs by agency (NAME / name / road_name).
   3. Run the query or aggregation and state the number plainly, with any
@@ -49,10 +49,10 @@ instructions: |
   Apply to every answer:
   - A layer named for a REGION or MAP QUAD (Southeast, Mat-Su, Kenai,
     "Fairbanks A-2", a borough) covers ONLY that area. Say so when the
-    LIMITED COVERAGE caveat applies to the question's area.
-  - Counts and totals: query_data with limit=1 (read TOTAL COUNT),
-    get_distinct_values or aggregate_by_polygon. Never page through raw
-    features to count.
+    LIMITED COVERAGE caveat applies.
+  - Counts: query_data with limit=1 (read TOTAL COUNT); per value of a
+    field: count_by_field, ONE call; per area: aggregate_by_polygon.
+    Never page through raw features to count.
   - Boroughs are the county equivalents, in CLG_borough_POLY (field NAME).
     Much of the state is the Unorganized Borough, with no borough layers.
   - Areas: Shape__Area on Web Mercator layers is inflated 2.5x to 10x; the
@@ -63,7 +63,8 @@ instructions: |
   Location questions:
   - "What is at this point": spatial_query_point(item_id=<polygon layer>,
     lon=..., lat=...), WGS84, lon FIRST and negative (Fairbanks:
-    lon=-147.72, lat=64.84).
+    lon=-147.72, lat=64.84). With distance and units it lists what is
+    NEAR the point, on a layer of any type.
   - "Which X are in Y": query_data on an attribute when the layer has one
     (borough='FNSB'), else spatial_query_polygon(item_id=<X>,
     filter_item_id=<Y>, filter_where="NAME='Fairbanks North Star Borough'").
@@ -96,7 +97,7 @@ instructions: |
   publishers have the same layer (borough roads vs DOT&PF), use the one
   whose scope fits and say which.
 
-  All tools are READ-ONLY and safe to call without confirmation.
+  All tools are READ-ONLY; no confirmation is needed.
 
 plugins:
   alaska_geoportal:

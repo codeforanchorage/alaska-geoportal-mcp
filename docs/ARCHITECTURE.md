@@ -29,7 +29,7 @@ opencontext-core            (package: github.com/codeforanchorage/opencontext-co
     └── http_handler.py          # HTTP request handling
 
 opencontext-arcgis-hub      (package: github.com/codeforanchorage/opencontext-arcgis-hub)
-└── arcgis_hub/             # ArcGISHubPlugin: the 14 tools, tenant allowlist,
+└── arcgis_hub/             # ArcGISHubPlugin: the 15 tools, tenant allowlist,
                             #   WHERE validator, polygon analytics
 ```
 

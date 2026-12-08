@@ -38,7 +38,7 @@ class AlaskaGeoportalPlugin(ArcGISHubPlugin):
     """Plugin for accessing State of Alaska Geoportal GIS data."""
 
     plugin_name = "alaska_geoportal"
-    plugin_version = "1.1.0"
+    plugin_version = "1.2.0"
 
     CONFIG_CLASS = AlaskaGeoportalPluginConfig
     DISPLAY_NAME = "Alaska Geoportal"

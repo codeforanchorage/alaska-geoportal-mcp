@@ -87,6 +87,7 @@ class TestSchemasAreWellFormed:
             "spatial_query_polygon",
             "filter_by_polygon",
             "get_distinct_values",
+            "count_by_field",
             "find_features_spanning_classifications",
         }
 

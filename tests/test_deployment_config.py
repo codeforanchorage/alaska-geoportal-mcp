@@ -45,6 +45,8 @@ class TestInstructions:
             "FEDERAL",
             "NOT queryable",
             "READ-ONLY",
+            "count_by_field",
+            "distance and units",
         ],
     )
     def test_nothing_important_was_cut(self, config_name, fact):
