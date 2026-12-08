@@ -71,7 +71,7 @@ uv sync                                   # or: pip install -r requirements.txt
 cp config-alaska-geoportal.yaml config.yaml
 PYTHONIOENCODING=utf-8 python scripts/local_server.py   # http://localhost:8000/mcp
 
-# in another shell: 23 end-to-end checks against the live org
+# in another shell: 24 end-to-end checks against the live org
 SMOKE_URL=http://localhost:8000/mcp python scripts/smoke_prod.py
 ```
 

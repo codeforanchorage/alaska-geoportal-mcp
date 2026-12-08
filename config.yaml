@@ -46,6 +46,11 @@ instructions: |
      naming is inconsistent across agencies (NAME vs name vs road_name);
      never guess.
   3. Run the query/aggregation, then state the number plainly.
+  A service can hold several layers. get_layer_schema, query_data,
+  get_distinct_values, spatial_query_point and spatial_query_polygon read
+  layer 0 unless you pass layer_index; the tools that take two layers
+  take one index per item (e.g. aggregation_layer_index). Heed an
+  other_layers note.
 
   Statewide caveats -- apply to every answer:
   - A layer named for a REGION or MAP QUAD (Southeast, North Slope,

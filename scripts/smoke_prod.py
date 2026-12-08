@@ -309,6 +309,41 @@ try:
 except Exception as e:
     check("polyline source aggregation (road miles by borough)", False, repr(e))
 
+# 18b. layer_index: accepted where a tool takes it, a layer the service
+# lacks is refused by name, and the two-layer tools name their own
+# per-item arguments instead of dropping a bare layer_index
+try:
+    r0 = call_tool("query_data", {
+        "item_id": FIRE_SERVICE_AREAS, "layer_index": 0, "limit": 1,
+    })
+    r9 = call_tool("query_data", {
+        "item_id": FIRE_SERVICE_AREAS, "layer_index": 99, "limit": 1,
+    })
+    rb = call_tool("aggregate_by_polygon", {
+        "source_item_id": FORESTRY_BRIDGES,
+        "aggregation_item_id": BOROUGHS,
+        "group_by_field": "NAME",
+        "layer_index": 1,
+    })
+    props = next(
+        t for t in rpc("tools/list")["result"]["tools"]
+        if t["name"] == "alaska_geoportal__aggregate_by_polygon"
+    )["inputSchema"]["properties"]
+    ok = (
+        "TOTAL COUNT" in text_of(r0)
+        and r9.get("result", {}).get("isError")
+        and "does not exist" in text_of(r9)
+        and rb.get("result", {}).get("isError")
+        and "aggregation_layer_index" in text_of(rb)
+        and "aggregation_layer_index" in props
+        and "source_layer_index" in props
+    )
+    check("layer_index: accepted, missing layer refused, per-item names",
+          ok, text_of(rb)[:80])
+except Exception as e:
+    check("layer_index: accepted, missing layer refused, per-item names",
+          False, repr(e))
+
 # 19. state mining claims: count-only on a ~41k-row layer stays fast
 try:
     r = call_tool("query_data", {
