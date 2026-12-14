@@ -46,7 +46,7 @@ class TestPluginAttributes:
         plugin = AlaskaGeoportalPlugin(geoportal_config)
         assert plugin.plugin_name == "alaska_geoportal"
         assert plugin.plugin_type == PluginType.OPEN_DATA
-        assert plugin.plugin_version == "1.2.0"
+        assert plugin.plugin_version == "1.3.0"
 
 
 # ── Initialization ─────────────────────────────────────────────────────
@@ -1484,9 +1484,11 @@ class TestAggregateSecurity:
 
     @pytest.mark.asyncio
     async def test_agg_where_rejects_oversized_payload(self, plugin):
-        # WhereValidator caps at 2000 chars. Anything above that is a
+        # WhereValidator caps the length. Anything above that is a
         # likely cache-busting or fuzz attempt — reject.
-        huge = "A" * 3000
+        from arcgis_hub.where_validator import WhereValidator
+
+        huge = "A" * (WhereValidator.MAX_LENGTH + 1)
         with pytest.raises(ValueError):
             await plugin._aggregate_by_polygon(
                 {
