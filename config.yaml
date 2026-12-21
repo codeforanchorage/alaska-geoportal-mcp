@@ -9,6 +9,9 @@ server_version: "0.1.0"
 # -- see allow_large_body in mcp-stats/terraform/aws/variables.tf. Do not
 # remove it while that exemption is on.
 server_max_body_bytes: 1048576
+# Build the server in Lambda's init phase, not inside the first
+# request. Safe here: the plugin's startup calls nothing upstream.
+server_init_at_import: true
 
 # Request paths served as the MCP route. "/mcp/" is listed because API
 # Gateway already routes a trailing slash to the Lambda, and a URL pasted

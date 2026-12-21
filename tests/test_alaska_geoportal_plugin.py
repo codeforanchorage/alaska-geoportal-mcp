@@ -46,7 +46,7 @@ class TestPluginAttributes:
         plugin = AlaskaGeoportalPlugin(geoportal_config)
         assert plugin.plugin_name == "alaska_geoportal"
         assert plugin.plugin_type == PluginType.OPEN_DATA
-        assert plugin.plugin_version == "1.3.5"
+        assert plugin.plugin_version == "1.4.0"
 
 
 # ── Initialization ─────────────────────────────────────────────────────
@@ -74,6 +74,7 @@ class TestInitialization:
     @pytest.mark.asyncio
     async def test_initialize_failure(self, geoportal_config):
         plugin = AlaskaGeoportalPlugin(geoportal_config)
+        plugin.CHECK_PORTAL_AT_STARTUP = True
 
         with patch("httpx.AsyncClient") as mock_client_class:
             mock_client = AsyncMock()
@@ -90,6 +91,7 @@ class TestInitialization:
     @pytest.mark.asyncio
     async def test_initialize_portal_error(self, geoportal_config):
         plugin = AlaskaGeoportalPlugin(geoportal_config)
+        plugin.CHECK_PORTAL_AT_STARTUP = True
 
         with patch("httpx.AsyncClient") as mock_client_class:
             mock_client = AsyncMock()
