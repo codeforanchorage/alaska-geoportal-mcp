@@ -46,7 +46,7 @@ class TestPluginAttributes:
         plugin = AlaskaGeoportalPlugin(geoportal_config)
         assert plugin.plugin_name == "alaska_geoportal"
         assert plugin.plugin_type == PluginType.OPEN_DATA
-        assert plugin.plugin_version == "1.4.4"
+        assert plugin.plugin_version == "1.4.5"
 
 
 # ── Initialization ─────────────────────────────────────────────────────
